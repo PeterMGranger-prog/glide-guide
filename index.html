@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tendon Rehab Protocols</title>
+<meta name="description" content="Flexor and extensor tendon repair: week-by-week hand therapy protocol, therapy order and patient handout.">
+<meta name="theme-color" content="#0f6e6a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tendon Rehab">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <h1>Tendon Rehab Protocols</h1>
+      <p class="sub">Flexor &amp; extensor tendon repair → week-by-week rehab, therapy order, patient handout</p>
+    </div>
+    <p class="privacy">Runs entirely in your browser. Nothing is sent or saved.</p>
+  </div>
+</header>
+
+<div id="installHint" class="banner" hidden>
+  <span><b>Install on iPhone:</b> tap <span class="share-ico" aria-label="Share">Share</span> then <b>Add to Home Screen</b>. It works offline once installed.</span>
+  <button type="button" class="banner-x" id="installHintClose" aria-label="Dismiss">✕</button>
+</div>
+<div id="updateBar" class="banner" hidden>
+  <span>A new version is available.</span>
+  <button type="button" class="btn primary" id="updateNow">Reload</button>
+</div>
+
+<main class="layout">
+  <!-- ======================= INPUTS ======================= -->
+  <form id="form" class="panel inputs" autocomplete="off" onsubmit="return false">
+    <section>
+      <h2>Injury</h2>
+      <div class="field">
+        <span class="lbl">Tendon system</span>
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="system" value="flexor" checked><span>Flexor</span></label>
+          <label><input type="radio" name="system" value="extensor"><span>Extensor</span></label>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <span class="lbl">Digit</span>
+          <div class="seg">
+            <label><input type="radio" name="digitType" value="finger" checked><span>Finger(s)</span></label>
+            <label><input type="radio" name="digitType" value="thumb"><span>Thumb</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="lbl">Side</span>
+          <div class="seg">
+            <label><input type="radio" name="side" value="R" checked><span>Right</span></label>
+            <label><input type="radio" name="side" value="L"><span>Left</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="field" id="fingersField">
+        <span class="lbl">Which finger(s)</span>
+        <div class="chips" id="fingers"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="zone">Zone</label>
+        <select id="zone" name="zone"></select>
+        <p class="hint" id="zoneHint"></p>
+      </div>
+      <div class="field">
+        <label class="lbl" for="repair">Repair / management</label>
+        <select id="repair" name="repair"></select>
+      </div>
+      <div class="field" id="strandsField">
+        <span class="lbl">Core suture strength</span>
+        <div class="seg">
+          <label><input type="radio" name="strands" value="2"><span>2-strand</span></label>
+          <label><input type="radio" name="strands" value="4" checked><span>4-strand</span></label>
+          <label><input type="radio" name="strands" value="6"><span>6+ strand</span></label>
+        </div>
+      </div>
+      <div class="field" id="tendonsField">
+        <span class="lbl">Tendons repaired</span>
+        <div class="seg">
+          <label><input type="radio" name="tendons" value="both" checked><span>FDS + FDP</span></label>
+          <label><input type="radio" name="tendons" value="fdp"><span>FDP only</span></label>
+          <label><input type="radio" name="tendons" value="fds"><span>FDS only</span></label>
+        </div>
+      </div>
+      <div class="field" id="avulsionField">
+        <span class="lbl">Reinsertion fixation</span>
+        <div class="seg">
+          <label><input type="radio" name="avulsionFix" value="anchor" checked><span>Suture anchor</span></label>
+          <label><input type="radio" name="avulsionFix" value="button"><span>Pull-out button</span></label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Associated injuries</h2>
+      <div class="checks" id="assoc">
+        <label data-show="dnerve"><input type="checkbox" name="dnerve"> Digital nerve repair</label>
+        <label data-show="dnerveTension" class="indent"><input type="checkbox" name="dnerveTension"> Repaired under tension</label>
+        <label data-show="median"><input type="checkbox" name="median"> Median nerve repair</label>
+        <label data-show="ulnar"><input type="checkbox" name="ulnar"> Ulnar nerve repair</label>
+        <label data-show="sensoryDorsal"><input type="checkbox" name="sensoryDorsal"> Dorsal sensory nerve repair (SRN / DUCN)</label>
+        <label data-show="dartery"><input type="checkbox" name="dartery"> Digital artery repair</label>
+        <label data-show="revasc"><input type="checkbox" name="revasc"> Revascularization / replantation</label>
+        <label data-show="fxStable"><input type="checkbox" name="fxStable"> Fracture — stable fixation</label>
+        <label data-show="fxUnstable"><input type="checkbox" name="fxUnstable"> Fracture — K-wires / unstable</label>
+        <label data-show="pulley"><input type="checkbox" name="pulley"> Pulley repair / reconstruction</label>
+        <label data-show="graftFlap"><input type="checkbox" name="graftFlap"> Skin graft / flap</label>
+        <label data-show="fightBite"><input type="checkbox" name="fightBite"> Human bite / fight bite</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Patient</h2>
+      <div class="field">
+        <span class="lbl">Likely adherence to the program</span>
+        <div class="seg stack3">
+          <label><input type="radio" name="compliance" value="high" checked><span>High<small>Reliable, motivated, can attend</small></span></label>
+          <label><input type="radio" name="compliance" value="moderate"><span>Moderate<small>Some doubt, barriers to attend</small></span></label>
+          <label><input type="radio" name="compliance" value="low"><span>Low<small>Unreliable, cognitive, substance use</small></span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="age">Age group</label>
+        <select id="age" name="age">
+          <option value="adult" selected>Adult (18–65)</option>
+          <option value="adolescent">Adolescent (10–17)</option>
+          <option value="child">Child (&lt;10)</option>
+          <option value="older">Older adult (&gt;65)</option>
+        </select>
+      </div>
+      <div class="field">
+        <span class="lbl">Healing / risk factors</span>
+        <div class="checks cols2" id="risks">
+          <label><input type="checkbox" name="smoker"> Smoker / nicotine</label>
+          <label><input type="checkbox" name="diabetes"> Diabetes</label>
+          <label><input type="checkbox" name="inflammatory"> Inflammatory arthritis / steroids</label>
+          <label><input type="checkbox" name="delayed"> Delayed repair (&gt;2 wk) / late presentation</label>
+          <label><input type="checkbox" name="crush"> Crush / ragged wound</label>
+          <label><input type="checkbox" name="poorTendon"> Poor tendon quality</label>
+          <label><input type="checkbox" name="heavyLabor"> Heavy manual work</label>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Protocol</h2>
+      <div class="field">
+        <label class="lbl" for="approach">Rehab approach</label>
+        <select id="approach" name="approach"></select>
+      </div>
+    </section>
+
+    <section>
+      <h2>Details <span class="opt">optional</span></h2>
+      <div class="row2">
+        <div class="field"><label class="lbl" for="surgeryDate">Date of surgery</label><input type="date" id="surgeryDate" name="surgeryDate"></div>
+        <div class="field"><label class="lbl" for="patient">Patient name</label><input id="patient" name="patient" placeholder="For the order only"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="lbl" for="surgeon">Surgeon</label><input id="surgeon" name="surgeon"></div>
+        <div class="field"><label class="lbl" for="clinic">Therapy clinic</label><input id="clinic" name="clinic"></div>
+      </div>
+      <div class="field"><label class="lbl" for="phone">Clinic phone (for handout)</label><input id="phone" name="phone" inputmode="tel"></div>
+    </section>
+  </form>
+
+  <!-- ======================= OUTPUT ======================= -->
+  <section class="output">
+    <div id="errors" class="panel errors" hidden></div>
+    <div id="summary" class="panel summary"></div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="protocol" aria-selected="true">Week-by-week protocol</button>
+      <button role="tab" data-tab="order" aria-selected="false">Therapy order</button>
+      <button role="tab" data-tab="handout" aria-selected="false">Patient handout</button>
+    </nav>
+
+    <div class="panel tabpanel" id="tab-protocol">
+      <div class="toolbar">
+        <label class="toggle"><input type="checkbox" id="changesOnly"> Show only what changes each week</label>
+        <button type="button" class="btn" data-print="protocol">Print</button>
+      </div>
+      <div id="weeks"></div>
+    </div>
+
+    <div class="panel tabpanel" id="tab-order" hidden>
+      <div class="toolbar">
+        <span class="muted">Plain text — paste into the EHR or a referral.</span>
+        <div class="btns">
+          <button type="button" class="btn primary" id="copyOrder">Copy order</button>
+          <button type="button" class="btn" data-print="order">Print</button>
+        </div>
+      </div>
+      <textarea id="orderText" spellcheck="false" aria-label="Therapy order text"></textarea>
+    </div>
+
+    <div class="panel tabpanel" id="tab-handout" hidden>
+      <div class="toolbar">
+        <span class="muted">Plain language for the patient. Review before giving it out.</span>
+        <div class="btns">
+          <button type="button" class="btn" id="copyHandout">Copy text</button>
+          <button type="button" class="btn primary" data-print="handout">Print handout</button>
+        </div>
+      </div>
+      <article id="handout" class="handout"></article>
+    </div>
+
+    <p class="disclaimer">Decision support only. These protocols follow commonly published hand-therapy timelines (e.g., early active motion, modified Duran, SAM, relative motion/ICAM). They do not replace the operating surgeon's judgement about repair quality, or the treating therapist's assessment. Check ICD-10 codes before you submit them.<br><span id="version">Version 1.0.0 · protocol content dated 2026-11-27</span></p>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="protocol.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
