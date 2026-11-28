@@ -2,7 +2,7 @@
 
 Draws an anatomical palmar-view hand with the flexor tendon zones in distinct
 colours (I coral, II orange, III gold, IV green, V blue; thumb T-I..T-III use the
-matching colours) and a small mallet-style splint on the small finger tip.
+matching colours) and a slim dressing wrapped around the wrist and crossing the palm.
 
 Writes icons/logo.svg, then renders PNGs with macOS Quick Look (qlmanage) and
 resizes them with sips:
@@ -46,6 +46,19 @@ def joints(x, w, tip):
     return pip, dip, (pip + dip) / 2
 
 
+def dressing_band(x1, y1, x2, y2, half):
+    """A slim white crepe-bandage strip from (x1,y1) to (x2,y2), `half` units either side of the centre line."""
+    import math
+    dx, dy = x2 - x1, y2 - y1
+    L = math.hypot(dx, dy)
+    ang = math.degrees(math.atan2(dy, dx))
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    return (f'<g transform="translate({cx:.1f},{cy:.1f}) rotate({ang:.2f})">'
+            f'<rect x="{-L / 2:.1f}" y="{-half}" width="{L:.1f}" height="{2 * half}" rx="3" fill="{SPLINT}" stroke="{INK}" stroke-width="3"/>'
+            f'<path d="M{-L / 2 + 5:.1f},{-half / 3:.1f} H{L / 2 - 5:.1f} M{-L / 2 + 5:.1f},{half / 3:.1f} H{L / 2 - 5:.1f}" '
+            'stroke="#d3e0de" stroke-width="1.3"/></g>')
+
+
 def rect(x1, y1, x2, y2, fill):
     return f'<rect x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" fill="{fill}"/>'
 
@@ -85,6 +98,8 @@ def hand_svg(scale, cx=512, top=150):
     # finger separations re-inked over the palm-level colours
     for (x, w, tip) in FINGERS[1:]:
         out.append(f'<path d="M{x - 1.5},{BASE + 2} V{tip + 20}" stroke="{INK}" stroke-width="4" stroke-linecap="round"/>')
+    # 5) dressing strap crossing the palm from the ulnar wrist to the first web space (figure-of-eight)
+    out.append(dressing_band(100, 372, 226, 228, 9.5))
     # 4) thumb, in front of the palm
     t = THUMB
     out.append(f'<g transform="translate({t["tx"]},{t["ty"]}) rotate({t["rot"]})">')
@@ -95,13 +110,9 @@ def hand_svg(scale, cx=512, top=150):
                rect(-26, t['mp'], 26, 20, ZONE['III']) +
                f'<path d="M-22,{t["ip"]} h44 M-22,{t["mp"]} h44" stroke="#fff" stroke-opacity=".85" stroke-width="2"/></g>')
     out.append('</g>')
-    # 5) small mallet-style splint on the small finger tip (covers only part of zone I of that one finger)
-    x, w, tip = FINGERS[0]
-    pip, dip, fds = joints(x, w, tip)
-    sx1, sx2, sy1, sy2 = x - 4, x + w + 4, tip - 7, dip + 18
-    out.append(f'<rect x="{sx1}" y="{sy1}" width="{sx2 - sx1}" height="{sy2 - sy1}" rx="15" fill="{SPLINT}" stroke="{INK}" stroke-width="4"/>')
-    out.append(f'<rect x="{sx1 - 1.5}" y="{dip + 2}" width="{sx2 - sx1 + 3}" height="9" rx="3" fill="{STRAP}" stroke="{INK}" stroke-width="2.5"/>')
-    out.append(f'<path d="M{sx1 + 9},{sy1 + 10} v{dip - sy1 - 14}" stroke="#d6e4e2" stroke-width="3" stroke-linecap="round"/>')
+    # 6) wrist wrap of the dressing (drawn in front of everything, slim so zones IV/V stay visible)
+    out.append(dressing_band(88, 378, 218, 378, 11))
+    out.append(f'<rect x="197" y="370" width="12" height="24" rx="2.5" fill="{STRAP}" stroke="{INK}" stroke-width="2.5"/>')
     out.append('</g>')
     return ''.join(out)
 
