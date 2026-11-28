@@ -1,6 +1,8 @@
-# Tendon Rehab Protocols
+# Glide Guide
 
-A static web app that turns a flexor or extensor tendon injury into:
+*A hand surgeon's source for hand therapy following flexor or extensor tendon injuries.*
+
+Glide Guide is a static web app that turns a flexor or extensor tendon injury into:
 
 1. a **week-by-week rehab protocol** (orthosis, exercises, precautions, function), with calendar dates when you enter a surgery date
 2. a **hand therapy order** in plain text, ready to paste, with suggested ICD-10-CM codes (subsequent encounter)
@@ -42,6 +44,7 @@ Then go to http://localhost:8765.
 
 - `protocol.js`: the clinical engine. It has no DOM code, so you can test it on its own.
 - `app.js`: the form and how the output is drawn.
+- `handmap.js`: the interactive hand diagram, with each zone's anatomical borders and contents.
 - `styles.css`: styles, including dark mode and print.
 - `sw.js` and `manifest.json`: offline cache and install settings. `icons/` holds the app icons, which `tools/make_icons.py` regenerates.
 - `test.js`: runs every combination of zone, repair, adherence, age and override through the engine and checks the output's structure.

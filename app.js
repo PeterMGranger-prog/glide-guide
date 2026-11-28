@@ -36,11 +36,14 @@
   function todayIso() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
   // ---------- build dynamic controls
-  E.FINGERS.forEach(function (f, i) {
+  // Digit chips: Thumb first (anatomical order), then the fingers. Thumb is exclusive of the fingers
+  // because thumb zones and protocols differ.
+  [{ id: 'thumb', label: 'Thumb' }].concat(E.FINGERS).forEach(function (f) {
     var l = document.createElement('label');
-    l.innerHTML = '<input type="checkbox" name="finger" value="' + f.id + '"' + (i === 0 ? ' checked' : '') + '><span>' + f.label + '</span>';
+    l.innerHTML = '<input type="checkbox" name="finger" value="' + f.id + '"' + (f.id === 'index' ? ' checked' : '') + '><span>' + f.label + '</span>';
     $('fingers').appendChild(l);
   });
+  function digitType() { return form.querySelector('input[name=finger][value=thumb]').checked ? 'thumb' : 'finger'; }
 
   function fillSelect(sel, options, keep) {
     var prev = keep ? sel.value : null;
@@ -48,26 +51,56 @@
     if (prev && options.some(function (o) { return o.value === prev; })) sel.value = prev;
   }
 
+  // ---------- zone selector (segmented buttons) + interactive hand map
+  var hoverZone = null;
+  function zoneVal() { return val('zone'); }
   function refreshZones() {
-    var zs = E.ZONES[val('system')][val('digitType') === 'thumb' ? 'thumb' : 'finger'];
-    var sel = $('zone'), prev = sel.value;
+    var zs = E.ZONES[val('system')][digitType() === 'thumb' ? 'thumb' : 'finger'];
+    var prev = zoneVal();
     // keep a sensible default: zone II flexor, zone V extensor
-    fillSelect(sel, zs.map(function (z) { return { value: z.id, text: z.label + ' — ' + z.desc }; }), true);
     if (!zs.some(function (z) { return z.id === prev; })) {
-      var def = val('system') === 'flexor' ? (val('digitType') === 'thumb' ? 'T-II' : 'II') : (val('digitType') === 'thumb' ? 'T-III' : 'V');
-      sel.value = def;
+      prev = val('system') === 'flexor' ? (digitType() === 'thumb' ? 'T-II' : 'II') : (digitType() === 'thumb' ? 'T-III' : 'V');
     }
+    var seg = $('zoneSeg');
+    seg.innerHTML = zs.map(function (z) {
+      return '<label title="' + esc(z.label + ' — ' + z.desc) + '"><input type="radio" name="zone" value="' + esc(z.id) + '" aria-label="' + esc(z.label + ', ' + z.desc) + '"><span>' + esc(z.id) + '</span></label>';
+    }).join('');
+    seg.style.setProperty('--n', zs.length);
+    seg.querySelector('input[value="' + prev + '"]').checked = true;
+    buildMap();
   }
+  function buildMap() {
+    var el = $('handmap');
+    window.HandMap.build(el, {
+      system: val('system'), digitType: digitType(), side: val('side'),
+      onHover: function (z) { hoverZone = z; window.HandMap.show(el, hoverZone, zoneVal()); },
+      onPick: function (z) {
+        var r = $('zoneSeg').querySelector('input[value="' + z + '"]');
+        if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+    });
+    window.HandMap.show(el, null, zoneVal());
+  }
+  // hovering or focusing a zone button previews it on the map
+  $('zoneSeg').addEventListener('pointerover', function (e) {
+    var l = e.target.closest('label'); if (!l) return;
+    hoverZone = l.querySelector('input').value; window.HandMap.show($('handmap'), hoverZone, zoneVal());
+  });
+  $('zoneSeg').addEventListener('pointerleave', function () { hoverZone = null; window.HandMap.show($('handmap'), null, zoneVal()); });
+  $('zoneSeg').addEventListener('focusin', function (e) { window.HandMap.show($('handmap'), e.target.value, zoneVal()); });
+  $('zoneSeg').addEventListener('focusout', function () { window.HandMap.show($('handmap'), null, zoneVal()); });
+
   function refreshRepairs() {
-    var opts = E.repairOptions(val('system'), val('digitType'), $('zone').value);
+    var opts = E.repairOptions(val('system'), digitType(), zoneVal());
     fillSelect($('repair'), opts.map(function (o) { return { value: o.id, text: o.label }; }), true);
   }
 
   function gather() {
-    var fingers = Array.prototype.slice.call(form.querySelectorAll('input[name=finger]:checked')).map(function (x) { return x.value; });
+    var fingers = Array.prototype.slice.call(form.querySelectorAll('input[name=finger]:checked')).map(function (x) { return x.value; })
+      .filter(function (v) { return v !== 'thumb'; });
     var inp = {
-      system: val('system'), digitType: val('digitType'), side: val('side'), fingers: fingers,
-      zone: $('zone').value, repair: $('repair').value,
+      system: val('system'), digitType: digitType(), side: val('side'), fingers: fingers,
+      zone: zoneVal(), repair: $('repair').value,
       strands: Number(val('strands')), tendons: val('tendons'), avulsionFix: val('avulsionFix'),
       compliance: val('compliance'), age: $('age').value,
       approachOverride: $('approach').value || 'auto', surgeryDate: $('surgeryDate').value || '',
@@ -79,16 +112,10 @@
   }
 
   function refreshVisibility(inp) {
-    $('fingersField').hidden = inp.digitType === 'thumb';
     $('strandsField').hidden = !(inp.system === 'flexor' && (inp.repair === 'primary' || inp.repair === 'avulsion'));
     $('tendonsField').hidden = !(inp.system === 'flexor' && inp.digitType === 'finger' && inp.repair === 'primary' && ['II', 'III', 'IV', 'V'].indexOf(inp.zone) >= 0);
     $('avulsionField').hidden = inp.repair !== 'avulsion';
     $('assoc').querySelectorAll('label[data-show]').forEach(function (l) { l.hidden = !RELEVANT[l.dataset.show](inp); });
-    var z = E.zoneObj(inp);
-    $('zoneHint').textContent = '';
-    if (inp.system === 'flexor' && inp.zone === 'II') $('zoneHint').textContent = 'Inside the flexor sheath: highest adhesion risk.';
-    if (inp.system === 'extensor' && inp.zone === 'V') $('zoneHint').textContent = 'Wound over the MCP joint from a punch? Tick fight bite below.';
-    void z;
   }
 
   function refreshApproach(inp) {
@@ -137,7 +164,7 @@
     var segs = p.phases.map(function (ph, i) {
       var u = Math.min(ph.u, p.lastWeek);
       var w = ((u - ph.f + 1) / span * 100);
-      return '<div class="tl-seg" style="width:' + w + '%;background:color-mix(in srgb, var(--accent) ' + (PHASE_ALPHA[i] || .15) * 100 + '%, var(--soft))" title="' + esc(ph.n) + '"></div>';
+      return '<div class="tl-seg" style="width:' + w + '%;background:color-mix(in srgb, var(--accent) ' + (PHASE_ALPHA[i] || .15) * 100 + '%, var(--track))" title="' + esc(ph.n) + '"></div>';
     }).join('');
     var lastPos = -100, lvl = 0;
     var ms = p.milestones.map(function (m) {
@@ -147,7 +174,7 @@
     }).join('');
     h += '<div class="timeline">' + ms + '<div class="tl-track">' + segs + '</div></div>';
     h += '<div class="tl-legend">' + p.phases.map(function (ph, i) {
-      return '<span><i style="background:color-mix(in srgb, var(--accent) ' + (PHASE_ALPHA[i] || .15) * 100 + '%, var(--soft))"></i>' + esc(rangeTxt(ph)) + ' ' + esc(ph.n) + '</span>';
+      return '<span><i style="background:color-mix(in srgb, var(--accent) ' + (PHASE_ALPHA[i] || .15) * 100 + '%, var(--track))"></i>' + esc(rangeTxt(ph)) + ' ' + esc(ph.n) + '</span>';
     }).join('') + '</div>';
     h += '<div class="ms-list">' + p.milestones.map(function (m) { return '<span class="ms">' + esc(m.label) + ' · <b>wk ' + m.week + '</b></span>'; }).join('') + '</div>';
     $('summary').innerHTML = h;
@@ -246,9 +273,21 @@
 
   form.addEventListener('change', function (e) {
     var n = e.target.name;
-    if (n === 'system' || n === 'digitType') { refreshZones(); refreshRepairs(); }
-    if (n === 'zone') refreshRepairs();
-    if (n === 'system' || n === 'digitType' || n === 'zone' || n === 'repair') $('approach').value = 'auto';
+    var digitSwitched = false;
+    if (n === 'finger') {
+      // thumb and fingers are exclusive
+      var wasType = $('handmap').dataset.digit;
+      if (e.target.checked) {
+        form.querySelectorAll('input[name=finger]').forEach(function (x) {
+          if (x !== e.target && (e.target.value === 'thumb' || x.value === 'thumb')) x.checked = false;
+        });
+      }
+      digitSwitched = digitType() !== wasType;
+    }
+    if (n === 'system' || digitSwitched) { refreshZones(); refreshRepairs(); }
+    if (n === 'zone') { refreshRepairs(); window.HandMap.show($('handmap'), hoverZone, zoneVal()); }
+    if (n === 'side') buildMap();
+    if (n === 'system' || digitSwitched || n === 'zone' || n === 'repair') $('approach').value = 'auto';
     render();
   });
   form.addEventListener('input', function (e) {
@@ -271,6 +310,36 @@
   });
   $('copyOrder').addEventListener('click', function () { copy($('orderText').value, 'Therapy order copied'); });
   $('copyHandout').addEventListener('click', function () { copy(handoutPlain(), 'Handout text copied'); });
+
+  // Start over: restore every input to its default and redraw
+  $('resetForm').addEventListener('click', function () {
+    form.reset();
+    $('changesOnly').checked = false;
+    refreshZones();
+    refreshRepairs();
+    $('approach').value = 'auto';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('Cleared');
+  });
+
+  // Phones: floating button to jump from the form to the results, hidden once results are on screen
+  var jump = $('jumpResults');
+  var narrow = window.matchMedia('(max-width: 900px)');
+  function updateJump() {
+    // hide once the top of the results has scrolled into the lower part of the screen
+    var reached = $('output').getBoundingClientRect().top < window.innerHeight * 0.75;
+    jump.hidden = !narrow.matches || reached;
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { ticking = false; updateJump(); });
+  }, { passive: true });
+  window.addEventListener('resize', updateJump);
+  if (narrow.addEventListener) narrow.addEventListener('change', updateJump);
+  jump.addEventListener('click', function () { $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  updateJump();
 
   refreshZones();
   refreshRepairs();

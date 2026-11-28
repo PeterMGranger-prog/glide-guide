@@ -1,10 +1,11 @@
 /* Offline support. Bump VERSION whenever any app file changes, so installed copies update. */
-var VERSION = 'trp-1.0.0';
+var VERSION = 'gg-1.2.0';
 var FILES = [
   './',
   'index.html',
   'styles.css',
   'protocol.js',
+  'handmap.js',
   'app.js',
   'manifest.json',
   'icons/icon-192.png',
@@ -15,7 +16,10 @@ var FILES = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }));
+  // cache: 'reload' bypasses the browser's HTTP cache so a new version never stores stale copies
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return c.addAll(FILES.map(function (f) { return new Request(f, { cache: 'reload' }); }));
+  }));
   // Do not skipWaiting automatically: the page offers a reload so nobody loses a half-filled form.
 });
 

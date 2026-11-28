@@ -731,7 +731,7 @@
   function validate(inp) {
     var e = [];
     if (!inp.system) e.push('Choose flexor or extensor.');
-    if (inp.digitType !== 'thumb' && !(inp.fingers || []).length) e.push('Select at least one finger.');
+    if (inp.digitType !== 'thumb' && !(inp.fingers || []).length) e.push('Select the injured digit(s).');
     if (!inp.zone) e.push('Choose a zone.');
     if (!inp.repair) e.push('Choose the repair / management type.');
     return e;
@@ -855,8 +855,8 @@
     var pod = podToday(inp.surgeryDate, today);
     L.push('HAND THERAPY REFERRAL / ORDER');
     L.push('Date: ' + (today || '__________'));
-    L.push('Patient: ' + (extra.patient || '______________________') + '    DOB: __________');
-    L.push('Referring surgeon: ' + (extra.surgeon || '______________________'));
+    L.push('Patient: ' + (extra.patient || '________________') + '   DOB: __________');
+    L.push('Referring surgeon: ' + (extra.surgeon || '________________'));
     L.push('Refer to: Certified Hand Therapist (OT/PT)' + (extra.clinic ? ' — ' + extra.clinic : ''));
     L.push('');
     L.push('DIAGNOSIS');
@@ -912,7 +912,7 @@
     if ((inp.assoc || {}).dartery || (inp.assoc || {}).revasc) L.push('  • Pale, dusky, cool digit or slow capillary refill (vascular compromise)');
     L.push('  • Plateau in active ROM with large active–passive discrepancy after week 8');
     L.push('');
-    L.push('Surgeon signature: ______________________   Date: __________');
+    L.push('Surgeon signature: ________________   Date: __________');
     return L.join('\n');
   }
 
