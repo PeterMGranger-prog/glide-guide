@@ -12,7 +12,7 @@ Everything runs in the browser. Nothing is sent anywhere or stored.
 
 ## Live app
 
-Hosted on GitHub Pages: **https://petermgranger-prog.github.io/tendon-rehab-protocols/**
+Hosted on GitHub Pages: **https://petermgranger-prog.github.io/glide-guide/**
 
 ### Install on iPhone (share this with colleagues)
 

@@ -1,5 +1,5 @@
 /* Offline support. Bump VERSION whenever any app file changes, so installed copies update. */
-var VERSION = 'gg-1.2.0';
+var VERSION = 'gg-1.3.0';
 var FILES = [
   './',
   'index.html',
